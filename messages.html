@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Messages — Nexus</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style>@import url('https://rsms.me/inter/inter.css');body{font-family:'Inter',sans-serif}.sidebar-link.active{background:rgba(99,102,241,0.1);color:rgb(99,102,241)}.dark .sidebar-link.active{background:rgba(99,102,241,0.2);color:rgb(165,180,252)}</style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+<div class="flex min-h-screen">
+  <aside class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed inset-y-0 hidden md:flex">
+    <div class="p-5 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">N</div><span class="font-bold">Nexus</span></div>
+    <nav class="flex-1 p-3 space-y-1 text-sm">
+      <a href="index.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Dashboard</a>
+      <a href="analytics.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Analytics</a>
+      <a href="customers.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Customers</a>
+      <a href="orders.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Orders</a>
+      <a href="products.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Products</a>
+      <a href="messages.html" class="sidebar-link active block px-3 py-2 rounded-lg">Messages</a>
+      <a href="calendar.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Calendar</a>
+      <a href="settings.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 mt-4 pt-4 border-t border-gray-200 dark:border-gray-800">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 md:ml-64 grid grid-cols-1 lg:grid-cols-[320px_1fr] h-screen">
+    <!-- Conversations list -->
+    <aside class="border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-y-auto">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-800"><h2 class="font-bold">Inbox <span class="text-sm text-gray-500 font-normal">(12)</span></h2><input id="search" placeholder="Search..." class="w-full mt-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-sm"/></div>
+      <div id="conv" class="divide-y divide-gray-200 dark:divide-gray-800"></div>
+    </aside>
+
+    <!-- Active conversation -->
+    <section class="flex flex-col bg-gray-50 dark:bg-gray-950">
+      <header class="p-4 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center gap-3">
+        <img id="hAvatar" src="https://i.pravatar.cc/40?img=20" class="w-10 h-10 rounded-full"/>
+        <div class="flex-1"><div id="hName" class="font-semibold">Sarah Chen</div><div class="text-xs text-emerald-600">● Online</div></div>
+      </header>
+      <div id="msgs" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <form id="composer" class="p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex gap-2">
+        <input id="msgInput" placeholder="Type a message..." class="flex-1 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800"/>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Send</button>
+      </form>
+    </section>
+  </div>
+</div>
+<script>
+const CONV = [
+  {id:1,name:'Sarah Chen',avatar:'https://i.pravatar.cc/40?img=20',preview:'Thanks for the quick reply!',time:'2m',unread:0,messages:[{from:'them',text:'Hi, my order #NX-3284 still hasn\'t arrived. Can you check?',time:'10:14 AM'},{from:'me',text:'Hey Sarah! Let me look into that for you.',time:'10:18 AM'},{from:'me',text:'I see it shipped yesterday — should arrive tomorrow.',time:'10:19 AM'},{from:'them',text:'Thanks for the quick reply!',time:'10:21 AM'}]},
+  {id:2,name:'Marcus Johnson',avatar:'https://i.pravatar.cc/40?img=33',preview:'Can I get a refund for the keyboard?',time:'1h',unread:2,messages:[{from:'them',text:'The keyboard I bought is defective. Can I get a refund?',time:'9:00 AM'}]},
+  {id:3,name:'Aisha Patel',avatar:'https://i.pravatar.cc/40?img=47',preview:'Looking forward to the new collection',time:'3h',unread:0,messages:[{from:'them',text:'Looking forward to the new collection!',time:'8:00 AM'}]},
+  {id:4,name:'Liam Rodriguez',avatar:'https://i.pravatar.cc/40?img=12',preview:'Order delivered — perfect!',time:'5h',unread:0,messages:[{from:'them',text:'Order delivered — perfect!',time:'6:00 AM'}]},
+  {id:5,name:'Emma Thompson',avatar:'https://i.pravatar.cc/40?img=49',preview:'Question about sizing',time:'1d',unread:1,messages:[{from:'them',text:'Hi, do you have this in size M?',time:'Yesterday'}]},
+];
+let active = 1;
+function renderList() {
+  document.getElementById('conv').innerHTML = CONV.map(c => `
+    <button data-id="${c.id}" class="conv-item w-full text-left p-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 ${c.id===active?'bg-indigo-50 dark:bg-indigo-900/20':''} flex gap-3">
+      <img src="${c.avatar}" class="w-10 h-10 rounded-full"/>
+      <div class="flex-1 min-w-0"><div class="flex justify-between"><span class="font-medium text-sm truncate">${c.name}</span><span class="text-xs text-gray-500 ml-2">${c.time}</span></div><p class="text-xs text-gray-500 truncate">${c.preview}</p></div>
+      ${c.unread > 0 ? `<span class="self-center w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">${c.unread}</span>` : ''}
+    </button>
+  `).join('');
+  document.querySelectorAll('.conv-item').forEach(b => b.onclick = () => { active = +b.dataset.id; renderList(); renderActive(); });
+}
+function renderActive() {
+  const c = CONV.find(x => x.id === active);
+  document.getElementById('hAvatar').src = c.avatar;
+  document.getElementById('hName').textContent = c.name;
+  document.getElementById('msgs').innerHTML = c.messages.map(m => `
+    <div class="flex ${m.from==='me'?'justify-end':''}">
+      <div class="${m.from==='me'?'bg-indigo-600 text-white':'bg-white dark:bg-gray-800'} rounded-2xl px-4 py-2 max-w-[70%]">
+        <p class="text-sm">${m.text}</p>
+        <p class="text-xs opacity-70 mt-0.5">${m.time}</p>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('msgs').scrollTop = 1e9;
+}
+document.getElementById('composer').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = document.getElementById('msgInput').value.trim();
+  if (!v) return;
+  const c = CONV.find(x => x.id === active);
+  c.messages.push({from:'me',text:v,time:'Just now'});
+  c.preview = v;
+  document.getElementById('msgInput').value = '';
+  renderActive(); renderList();
+});
+renderList(); renderActive();
+</script>
+</body>
+</html>

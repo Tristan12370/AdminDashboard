@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendar — Nexus</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style>@import url('https://rsms.me/inter/inter.css');body{font-family:'Inter',sans-serif}.sidebar-link.active{background:rgba(99,102,241,0.1);color:rgb(99,102,241)}.dark .sidebar-link.active{background:rgba(99,102,241,0.2);color:rgb(165,180,252)}.day{min-height:90px}</style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+<div class="flex min-h-screen">
+  <aside class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed inset-y-0 hidden md:flex">
+    <div class="p-5 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">N</div><span class="font-bold">Nexus</span></div>
+    <nav class="flex-1 p-3 space-y-1 text-sm">
+      <a href="index.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Dashboard</a>
+      <a href="analytics.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Analytics</a>
+      <a href="customers.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Customers</a>
+      <a href="orders.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Orders</a>
+      <a href="products.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Products</a>
+      <a href="messages.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Messages</a>
+      <a href="calendar.html" class="sidebar-link active block px-3 py-2 rounded-lg">Calendar</a>
+      <a href="settings.html" class="block px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 mt-4 pt-4 border-t border-gray-200 dark:border-gray-800">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 md:ml-64">
+    <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between"><h1 class="text-xl font-bold">Calendar</h1><div class="flex items-center gap-2"><button id="prev" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><span id="month" class="font-medium min-w-[140px] text-center"></span><button id="next" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button><button id="addEvent" class="ml-3 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">+ Event</button></div></header>
+
+    <main class="p-6">
+      <div class="grid grid-cols-7 gap-px bg-gray-200 dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800">
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">MON</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">TUE</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">WED</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">THU</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">FRI</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">SAT</div>
+        <div class="bg-gray-50 dark:bg-gray-900 p-2 text-xs font-medium text-gray-500 text-center">SUN</div>
+        <div id="grid" class="contents"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+const today = new Date(); today.setHours(0,0,0,0);
+let view = new Date(today.getFullYear(), today.getMonth(), 1);
+const EVENTS = {};
+[
+  {d:5,t:'Q3 Review',c:'bg-indigo-500'},{d:8,t:'Team standup',c:'bg-emerald-500'},
+  {d:12,t:'Product launch',c:'bg-pink-500'},{d:14,t:'1:1 Maria',c:'bg-amber-500'},
+  {d:17,t:'Marketing sync',c:'bg-emerald-500'},{d:22,t:'Investor call',c:'bg-indigo-500'},
+  {d:25,t:'Quarterly review',c:'bg-pink-500'},{d:28,t:'Team offsite',c:'bg-amber-500'},
+].forEach(e => { (EVENTS[e.d] = EVENTS[e.d] || []).push(e); });
+
+function render() {
+  document.getElementById('month').textContent = view.toLocaleString('en-US',{month:'long',year:'numeric'});
+  const last = new Date(view.getFullYear(), view.getMonth()+1, 0);
+  const startWeekday = (new Date(view).getDay() + 6) % 7;
+  const grid = document.getElementById('grid');
+  let html = '';
+  for (let i=0; i<startWeekday; i++) html += '<div class="day bg-gray-50 dark:bg-gray-900/50"></div>';
+  for (let d=1; d<=last.getDate(); d++) {
+    const isToday = view.getFullYear()===today.getFullYear() && view.getMonth()===today.getMonth() && d===today.getDate();
+    const events = EVENTS[d] || [];
+    html += `<div class="day bg-white dark:bg-gray-900 p-2 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer">
+      <div class="text-xs ${isToday?'bg-indigo-600 text-white rounded-full w-6 h-6 flex items-center justify-center font-bold':'text-gray-700 dark:text-gray-300'}">${d}</div>
+      <div class="mt-1 space-y-0.5">${events.map(e=>`<div class="text-xs px-1.5 py-0.5 rounded ${e.c} text-white truncate">${e.t}</div>`).join('')}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+document.getElementById('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()-1, 1); render(); };
+document.getElementById('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()+1, 1); render(); };
+document.getElementById('addEvent').onclick = () => alert('Event creation modal — wire up to your backend');
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analytics — Nexus</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style>@import url('https://rsms.me/inter/inter.css');body{font-family:'Inter',sans-serif}.sidebar-link.active{background:rgba(99,102,241,0.1);color:rgb(99,102,241)}.dark .sidebar-link.active{background:rgba(99,102,241,0.2);color:rgb(165,180,252)}</style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+<div class="flex min-h-screen">
+  <aside class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed inset-y-0 hidden md:flex">
+    <div class="p-5 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">N</div>
+      <span class="font-bold">Nexus</span>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-sm">
+      <a href="index.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="analytics.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Analytics</a>
+      <a href="customers.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Customers</a>
+      <a href="orders.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4"/></svg>Orders</a>
+      <a href="products.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Products</a>
+      <a href="messages.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Messages</a>
+      <a href="calendar.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>Calendar</a>
+      <div class="pt-4 mt-4 border-t border-gray-200 dark:border-gray-800">
+        <a href="settings.html" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="flex-1 md:ml-64">
+    <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between">
+      <h1 class="text-xl font-bold">Analytics</h1>
+      <select id="period" class="text-sm border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 bg-white dark:bg-gray-800"><option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option></select>
+    </header>
+
+    <main class="p-6 space-y-6">
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"><span class="text-sm text-gray-500">Page views</span><div class="text-2xl font-bold mt-1">142,387</div><div class="text-xs text-emerald-600 mt-1">+18.2% vs last period</div></div>
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"><span class="text-sm text-gray-500">Unique visitors</span><div class="text-2xl font-bold mt-1">38,294</div><div class="text-xs text-emerald-600 mt-1">+9.1%</div></div>
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"><span class="text-sm text-gray-500">Bounce rate</span><div class="text-2xl font-bold mt-1">42.1%</div><div class="text-xs text-red-600 mt-1">+1.8%</div></div>
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"><span class="text-sm text-gray-500">Avg. session</span><div class="text-2xl font-bold mt-1">3m 24s</div><div class="text-xs text-emerald-600 mt-1">+12s</div></div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <h3 class="font-semibold mb-4">Traffic over time</h3>
+          <div style="position:relative;height:300px"><canvas id="traffic"></canvas></div>
+        </div>
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <h3 class="font-semibold mb-4">Devices</h3>
+          <div style="position:relative;height:300px"><canvas id="devices"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <h3 class="font-semibold mb-4">Top pages</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center"><span class="text-sm">/products</span><div class="flex items-center gap-3"><div class="w-32 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:85%"></div></div><span class="text-sm font-medium w-12 text-right">28k</span></div></div>
+            <div class="flex justify-between items-center"><span class="text-sm">/</span><div class="flex items-center gap-3"><div class="w-32 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:62%"></div></div><span class="text-sm font-medium w-12 text-right">19k</span></div></div>
+            <div class="flex justify-between items-center"><span class="text-sm">/blog</span><div class="flex items-center gap-3"><div class="w-32 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:40%"></div></div><span class="text-sm font-medium w-12 text-right">12k</span></div></div>
+            <div class="flex justify-between items-center"><span class="text-sm">/pricing</span><div class="flex items-center gap-3"><div class="w-32 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:32%"></div></div><span class="text-sm font-medium w-12 text-right">9.8k</span></div></div>
+            <div class="flex justify-between items-center"><span class="text-sm">/about</span><div class="flex items-center gap-3"><div class="w-32 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500" style="width:18%"></div></div><span class="text-sm font-medium w-12 text-right">5.4k</span></div></div>
+          </div>
+        </div>
+        <div class="p-5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <h3 class="font-semibold mb-4">Top countries</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center"><span class="text-sm">🇵🇹 Portugal</span><span class="text-sm font-medium">12,482</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm">🇪🇸 Spain</span><span class="text-sm font-medium">8,294</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm">🇫🇷 France</span><span class="text-sm font-medium">6,103</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm">🇩🇪 Germany</span><span class="text-sm font-medium">5,847</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm">🇬🇧 UK</span><span class="text-sm font-medium">4,219</span></div>
+            <div class="flex justify-between items-center"><span class="text-sm">🇺🇸 US</span><span class="text-sm font-medium">2,891</span></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+Chart.defaults.font.family="'Inter',sans-serif";
+const TRAFFIC_DATASETS = {
+  'Last 7 days': { labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], data:[3200,3800,4100,3900,4500,5200,4800] },
+  'Last 30 days': { labels:['W1','W2','W3','W4'], data:[24000,27500,29800,33400] },
+  'Last 90 days': { labels:['Apr','May','Jun'], data:[88000,102000,116000] },
+};
+let trafficChart;
+function renderTraffic() {
+  const period = document.getElementById('period').value;
+  const ds = TRAFFIC_DATASETS[period];
+  if (trafficChart) trafficChart.destroy();
+  trafficChart = new Chart(document.getElementById('traffic'), {
+    type:'line',
+    data:{labels:ds.labels,datasets:[{label:'Visitors',data:ds.data,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,0.1)',fill:true,tension:0.4}]},
+    options:{plugins:{legend:{display:false}},maintainAspectRatio:false}
+  });
+}
+new Chart(document.getElementById('devices'),{type:'doughnut',data:{labels:['Desktop','Mobile','Tablet'],datasets:[{data:[58,34,8],backgroundColor:['#6366f1','#8b5cf6','#ec4899'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}},maintainAspectRatio:false,cutout:'70%'}});
+document.getElementById('period').addEventListener('change', renderTraffic);
+renderTraffic();
+</script>
+</body>
+</html>

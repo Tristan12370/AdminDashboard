@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Customers — Nexus</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class'}</script>
+<style>@import url('https://rsms.me/inter/inter.css');body{font-family:'Inter',sans-serif}.sidebar-link.active{background:rgba(99,102,241,0.1);color:rgb(99,102,241)}</style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+<div class="flex min-h-screen">
+  <aside class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed inset-y-0 hidden md:flex">
+    <div class="p-5 border-b border-gray-200 dark:border-gray-800 flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">N</div>
+      <span class="font-bold">Nexus</span>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-sm">
+      <a href="index.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Dashboard</a>
+      <a href="customers.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg">Customers</a>
+      <a href="orders.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Orders</a>
+      <a href="products.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Products</a>
+      <a href="settings.html" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1 md:ml-64">
+    <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3 flex items-center justify-between">
+      <h1 class="text-xl font-bold">Customers</h1>
+      <button class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">+ Add customer</button>
+    </header>
+
+    <main class="p-6 space-y-4">
+      <!-- Search & Filters -->
+      <div class="flex flex-wrap gap-2">
+        <input id="search" placeholder="Search customers..." class="flex-1 min-w-64 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900"/>
+        <select id="status" class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm"><option value="">All statuses</option><option>Active</option><option>Trial</option><option>Churned</option></select>
+        <select id="sort" class="px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm"><option value="name">Sort by name</option><option value="spent">Sort by spent</option><option value="date">Sort by date</option></select>
+      </div>
+
+      <!-- Table -->
+      <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800/50 text-left text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-6 py-3 w-10"><input type="checkbox" id="checkAll" class="rounded"/></th>
+              <th class="px-6 py-3 font-medium cursor-pointer">Name</th>
+              <th class="px-6 py-3 font-medium">Email</th>
+              <th class="px-6 py-3 font-medium">Status</th>
+              <th class="px-6 py-3 font-medium">Spent</th>
+              <th class="px-6 py-3 font-medium">Joined</th>
+              <th class="px-6 py-3"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody" class="divide-y divide-gray-200 dark:divide-gray-800"></tbody>
+        </table>
+        <div class="px-6 py-3 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between text-sm">
+          <span class="text-gray-500" id="meta">Showing 1-10 of 47</span>
+          <div class="flex gap-1">
+            <button id="prev" class="px-3 py-1 rounded border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">Previous</button>
+            <button id="next" class="px-3 py-1 rounded border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">Next</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  const customers=Array.from({length:47},(_,i)=>{
+    const names=['Sarah Chen','Marcus Johnson','Aisha Patel','Liam Rodriguez','Emma Thompson','David Kim','Sophia Brown','Noah Williams','Olivia Garcia','Ethan Martinez','Mia Anderson','Lucas Taylor'];
+    const statuses=['Active','Trial','Churned','Active','Active'];
+    const name=names[i%names.length]+(i>=names.length?' '+(i+1):'');
+    return {id:i+1,name,email:name.toLowerCase().replace(/\s+/g,'.')+'@email.com',status:statuses[i%statuses.length],spent:Math.floor(Math.random()*5000)+50,joined:new Date(Date.now()-Math.random()*1e10).toISOString().slice(0,10),avatar:'https://i.pravatar.cc/40?img='+((i%70)+1)};
+  });
+  let page=1,perPage=10,sorted=[...customers],query='',statusF='';
+  function render(){
+    let filtered=sorted.filter(c=>(c.name+c.email).toLowerCase().includes(query.toLowerCase())&&(!statusF||c.status===statusF));
+    const total=filtered.length;
+    const slice=filtered.slice((page-1)*perPage,page*perPage);
+    const tbody=document.getElementById('tbody');
+    tbody.innerHTML=slice.map(c=>`
+      <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+        <td class="px-6 py-3"><input type="checkbox" class="rounded"/></td>
+        <td class="px-6 py-3"><div class="flex items-center gap-3"><img src="${c.avatar}" class="w-8 h-8 rounded-full"/><span class="font-medium">${c.name}</span></div></td>
+        <td class="px-6 py-3 text-gray-600 dark:text-gray-400">${c.email}</td>
+        <td class="px-6 py-3"><span class="px-2 py-0.5 rounded-full text-xs ${c.status==='Active'?'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400':c.status==='Trial'?'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400':'bg-gray-100 dark:bg-gray-800 text-gray-600'}">${c.status}</span></td>
+        <td class="px-6 py-3 font-medium">$${c.spent.toLocaleString()}</td>
+        <td class="px-6 py-3 text-gray-500">${c.joined}</td>
+        <td class="px-6 py-3 text-right"><button class="text-gray-400 hover:text-gray-700">⋯</button></td>
+      </tr>
+    `).join('')||'<tr><td colspan="7" class="text-center py-12 text-gray-500">No customers found</td></tr>';
+    document.getElementById('meta').textContent=`Showing ${(page-1)*perPage+1}-${Math.min(page*perPage,total)} of ${total}`;
+  }
+  let timer;document.getElementById('search').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{query=e.target.value;page=1;render()},250)};
+  document.getElementById('status').onchange=e=>{statusF=e.target.value;page=1;render()};
+  document.getElementById('sort').onchange=e=>{
+    const k=e.target.value;
+    sorted.sort((a,b)=>k==='name'?a.name.localeCompare(b.name):k==='spent'?b.spent-a.spent:b.joined.localeCompare(a.joined));
+    render();
+  };
+  document.getElementById('prev').onclick=()=>{if(page>1){page--;render()}};
+  document.getElementById('next').onclick=()=>{page++;render()};
+  render();
+</script>
+</body>
+</html>
